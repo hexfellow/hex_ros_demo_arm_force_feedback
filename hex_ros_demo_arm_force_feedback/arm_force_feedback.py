@@ -30,8 +30,10 @@ from hex_util_msg.dataclass.dataclass_robo import (
 )
 from hex_util_ros import HexDynUtilY6
 
-from .utility import DataInterface
-from .TrajectoryController import Move2TargetPlanner
+scrpit_path = os.path.abspath(os.path.dirname(__file__))
+sys.path.append(scrpit_path)
+from utility import DataInterface
+from TrajectoryController import Move2TargetPlanner
 
 ARM_DOF = 6
 GRIP_DOF = 1
@@ -465,8 +467,13 @@ class ArmForceFeedback:
                     master_target_pos, zero_mask = self.__compute_effective_target(master_pos, slave_pos,
                         self.__arm_master_deadzone, self.__arm_master_clip)
                     
-                    slave_target_pos, _ = self.__compute_effective_target(slave_pos, master_pos,
-                        None, self.__arm_slave_clip)
+                    slave_target_pos, _ = self.__compute_effective_target(
+                        slave_pos, 
+                        master_pos,
+                        # self.__arm_slave_deadzone, 
+                        None, 
+                        self.__arm_slave_clip
+                    )
 
                 except Exception:
                     traceback.print_exc()
@@ -488,7 +495,9 @@ class ArmForceFeedback:
                             self.__grip_master_deadzone, self.__grip_master_clip)
                         grip_slave_target,_ = self.__compute_effective_target(
                             grip_slave_pos, grip_master_pos,
-                            self.__grip_slave_deadzone, self.__grip_slave_clip)
+                            # self.__grip_slave_deadzone, 
+                            None, 
+                            self.__grip_slave_clip)
                     except Exception:
                         traceback.print_exc()
 

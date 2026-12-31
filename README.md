@@ -1,4 +1,4 @@
-# hex_ros_demo_arm_force_feedback — Bilateral Arm Force-Feedback Demo
+# hex_ros_demo_arm_force_feedback
 
 [中文](README_cn.md) | **English**
 
@@ -17,7 +17,7 @@
 
 It provides:
 
-- dual-simulation validation;
+- dual-simulation validation (simulation currently supports Archer only);
 - a real master with a simulated slave;
 - complete bilateral feedback between same-type real arms;
 - a standalone force-feedback node for custom integration.
@@ -55,7 +55,7 @@ ROS 2:
 ```shell
 ros2 launch hex_ros_demo_arm_force_feedback real2sim_force_feedback.launch.py \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ROS 1:
@@ -63,7 +63,7 @@ ROS 1:
 ```shell
 roslaunch hex_ros_demo_arm_force_feedback real2sim_force_feedback.launch \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 #### Real-to-real (real2real)
@@ -76,7 +76,7 @@ ROS 2:
 ros2 launch hex_ros_demo_arm_force_feedback real2real_force_feedback.launch.py \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
     slave_robot_host:=192.168.1.101 slave_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ROS 1:
@@ -85,7 +85,7 @@ ROS 1:
 roslaunch hex_ros_demo_arm_force_feedback real2real_force_feedback.launch \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
     slave_robot_host:=192.168.1.101 slave_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ### 2. Keyboard Controls and Startup Sequence
@@ -110,10 +110,9 @@ If the terminal repeatedly prints `waiting for master state...` or `waiting for 
 ### 1. Install Python Dependencies
 
 ```shell
-pip3 install \
-    'hex-util-msg>=0.1.0' \
-    'hex-util-ros>=0.1.0' \
-    'hex-driver-robot>=0.1.0'
+pip3 install 'hex-util-msg>=0.1.0a4'
+pip3 install 'hex-util-ros>=0.0.1a6'
+pip3 install 'hex-driver-robot>=0.1.1a4'
 ```
 
 ### 2. Create and Enter the Workspace
@@ -174,7 +173,7 @@ source devel/setup.bash
 |---|---|
 | `master_robot_host / master_robot_port` | Master IP / port |
 | `slave_robot_host / slave_robot_port` | Slave IP / port; complete real launches only |
-| `robot_type` | `archer` or `firefly` |
+| `robot_type` | `archer_y6`, `firefly_y6`, or `firefly_y6_h2_40`; also selects the URDF package used as the dynamics model |
 | `robot_grip_type` | gp100 / gp80 / gr100 / empty |
 | `viewer / rviz` | Simulation window switches; simulation scenarios only |
 
@@ -196,6 +195,7 @@ Parameters are set in `config/ros1/arm_force_feedback.yaml` and `config/ros2/arm
 | `arm_stable_kp` | `[200.0, 200.0, 250.0, 150.0, 100.0, 100.0]` | Arm stable motion PD gain — proportional |
 | `arm_stable_kd` | `[5.0, 5.0, 5.0, 5.0, 2.0, 2.0]` | Arm stable motion PD gain — derivative |
 | `grip_stable_kp` | `[10.0]` | Gripper stable motion PD gain — proportional |
+| `extra_mass` | `0.0` | Extra mass used to generate a constant gravity bias force [kg] |
 | `grip_stable_kd` | `[0.5]` | Gripper stable motion PD gain — derivative |
 | `arm_master_kp` | `[50.0, 50.0, 50.0, 20.0, 5.0, 1.5]` | Master arm force feedback PD gain — proportional |
 | `arm_master_kd` | `[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]` | Master arm force feedback PD gain — derivative |
@@ -208,7 +208,7 @@ Parameters are set in `config/ros1/arm_force_feedback.yaml` and `config/ros2/arm
 | `arm_master_deadzone` | `[0.05, 0.05, 0.05, 0.1, 0.1, 0.1]` | Master arm deadzone — error below threshold is zeroed [rad] |
 | `arm_master_clip` | `[1.0, 1.0, 1.0, 1.0, 1.0, 1.0]` | Master arm error saturation clip [rad] |
 | `arm_slave_deadzone` | `[0.1, 0.1, 0.1, 0.1, 0.1, 0.1]` | Slave arm deadzone — error below threshold is zeroed [rad] |
-| `arm_slave_clip` | `[0.5, 0.5, 0.5, 0.5, 0.5, 0.5]` | Slave arm error saturation clip [rad] |
+| `arm_slave_clip` | `[0.05, 0.05, 0.05, 0.05, 0.05, 0.05]` | Slave arm error saturation clip [rad] |
 | `grip_master_deadzone` | `[0.01]` | Master gripper deadzone — error below threshold is zeroed [rad] |
 | `grip_master_clip` | `[0.5]` | Master gripper error saturation clip [rad] |
 | `grip_slave_deadzone` | `[0.01]` | Slave gripper deadzone — error below threshold is zeroed [rad] |

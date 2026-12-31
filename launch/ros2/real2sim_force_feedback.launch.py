@@ -25,7 +25,12 @@ def generate_launch_description():
     sim_pkg_path = FindPackageShare('hex_ros_sim_archer_y6')
     keyboard_pkg_path = FindPackageShare('hex_ros_teleop_keyboard')
     force_feedback_pkg_path = FindPackageShare('hex_ros_demo_arm_force_feedback')
-    urdf_pkg_path = FindPackageShare('hex_ros_urdf_archer_y6')
+    # the arm model selects the URDF package: hex_ros_urdf_<robot_type>
+    urdf_pkg_path = FindPackageShare(
+        PythonExpression([
+            "'hex_ros_urdf_' + '",
+            LaunchConfiguration('robot_type'), "'"
+        ]))
 
     # ------------------------------------------------------------------
     # Launch arguments
@@ -52,10 +57,14 @@ def generate_launch_description():
                                      default_value='false',
                                      choices=['true', 'false'],
                                      description='Flag to turn on rviz')
+    model_urdf_arg = DeclareLaunchArgument(
+        name='model_urdf',
+        default_value='',
+        description='Dynamics URDF path; empty selects hex_ros_urdf_<robot_type>')
     robot_type_arg = DeclareLaunchArgument(
         name='robot_type',
-        default_value='archer',
-        choices=['archer', 'firefly'],
+        default_value='archer_y6',
+        choices=['archer_y6', 'firefly_y6', 'firefly_y6_h2_40'],
         description='Robot arm type: archer or firefly')
 
     # robot launch file name: "archer.launch.py" / "firefly.launch.py"
@@ -113,7 +122,13 @@ def generate_launch_description():
         parameters=[
             force_feedback_param_path,
             {
-                "model_urdf": ParameterValue(urdf_file_path, value_type=str),
+                "model_urdf": ParameterValue(
+                    PythonExpression([
+                        "'", LaunchConfiguration('model_urdf'),
+                        "' if '", LaunchConfiguration('model_urdf'),
+                        "' != '' else '", urdf_file_path, "'",
+                    ]),
+                    value_type=str),
                 "use_sim_time": True,
             },
         ],
@@ -132,6 +147,7 @@ def generate_launch_description():
         master_robot_port_arg,
         robot_grip_type_arg,
         robot_type_arg,
+        model_urdf_arg,
         viewer_arg,
         rviz_arg,
         # master (real) / slave (sim) instances

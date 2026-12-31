@@ -28,6 +28,10 @@ def generate_launch_description():
         default_value='true',
         choices=['true', 'false'],
         description='Flag to turn on mujoco viewer')
+    model_urdf_arg = DeclareLaunchArgument(
+        name='model_urdf',
+        default_value='',
+        description='Dynamics URDF path; empty selects hex_ros_urdf_<robot_type>')
     rviz_arg = DeclareLaunchArgument(name='rviz',
                                      default_value='false',
                                      choices=['true', 'false'],
@@ -74,9 +78,13 @@ def generate_launch_description():
     force_feedback_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
-                [force_feedback_pkg_path, "arm_force_feedback.launch.py"])), )
+                [force_feedback_pkg_path, "arm_force_feedback.launch.py"])),
+        launch_arguments={
+            'model_urdf': LaunchConfiguration('model_urdf'),
+        }.items(), )
 
     return LaunchDescription([
+        model_urdf_arg,
         viewer_arg,
         rviz_arg,
         master_group,

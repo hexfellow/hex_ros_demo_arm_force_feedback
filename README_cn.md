@@ -1,4 +1,4 @@
-# hex_ros_demo_arm_force_feedback — 机械臂双边力反馈演示
+# hex_ros_demo_arm_force_feedback
 
 **中文** | [English](README.md)
 
@@ -17,7 +17,7 @@
 
 主要提供：
 
-- 双仿真机械臂验证；
+- 双仿真机械臂验证（仿真目前只支持 Archer）；
 - 真机主臂到仿真从臂的验证；
 - 同型号主从真机的完整双边力反馈；
 - 可独立集成的力反馈控制节点。
@@ -55,7 +55,7 @@ ROS 2：
 ```shell
 ros2 launch hex_ros_demo_arm_force_feedback real2sim_force_feedback.launch.py \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ROS 1：
@@ -63,7 +63,7 @@ ROS 1：
 ```shell
 roslaunch hex_ros_demo_arm_force_feedback real2sim_force_feedback.launch \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 #### 真机对真机（real2real）
@@ -76,7 +76,7 @@ ROS 2：
 ros2 launch hex_ros_demo_arm_force_feedback real2real_force_feedback.launch.py \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
     slave_robot_host:=192.168.1.101 slave_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ROS 1：
@@ -85,7 +85,7 @@ ROS 1：
 roslaunch hex_ros_demo_arm_force_feedback real2real_force_feedback.launch \
     master_robot_host:=192.168.1.100 master_robot_port:=8439 \
     slave_robot_host:=192.168.1.101 slave_robot_port:=8439 \
-    robot_type:=archer robot_grip_type:=empty
+    robot_type:=archer_y6 robot_grip_type:=empty
 ```
 
 ### 2. 键盘控制与启动顺序
@@ -110,10 +110,9 @@ roslaunch hex_ros_demo_arm_force_feedback real2real_force_feedback.launch \
 ### 1. 安装 Python 依赖
 
 ```shell
-pip3 install \
-    'hex-util-msg>=0.1.0' \
-    'hex-util-ros>=0.1.0' \
-    'hex-driver-robot>=0.1.0'
+pip3 install 'hex-util-msg>=0.1.0a4'
+pip3 install 'hex-util-ros>=0.0.1a6'
+pip3 install 'hex-driver-robot>=0.1.1a4'
 ```
 
 ### 2. 创建并进入工作空间
@@ -174,7 +173,7 @@ source devel/setup.bash
 |---|---|
 | `master_robot_host / master_robot_port` | 主臂 IP / 端口 |
 | `slave_robot_host / slave_robot_port` | 从臂 IP / 端口；仅完整真机场景 |
-| `robot_type` | `archer` 或 `firefly` |
+| `robot_type` | `archer_y6`、`firefly_y6` 或 `firefly_y6_h2_40`；同时决定动力学模型使用的 URDF 包 |
 | `robot_grip_type` | gp100 / gp80 / gr100 / empty |
 | `viewer / rviz` | 仿真窗口开关；仅仿真场景 |
 
@@ -196,6 +195,7 @@ source devel/setup.bash
 | `arm_stable_kp` | `[200.0, 200.0, 250.0, 150.0, 100.0, 100.0]` | 机械臂稳定运动 PD 增益 — 比例 |
 | `arm_stable_kd` | `[5.0, 5.0, 5.0, 5.0, 2.0, 2.0]` | 机械臂稳定运动 PD 增益 — 微分 |
 | `grip_stable_kp` | `[10.0]` | 夹爪稳定运动 PD 增益 — 比例 |
+| `extra_mass` | `0.0` | 用于生成恒定重力偏置力的额外质量 [kg] |
 | `grip_stable_kd` | `[0.5]` | 夹爪稳定运动 PD 增益 — 微分 |
 | `arm_master_kp` | `[50.0, 50.0, 50.0, 20.0, 5.0, 1.5]` | 主臂力反馈 PD 增益 — 比例 |
 | `arm_master_kd` | `[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]` | 主臂力反馈 PD 增益 — 微分 |
@@ -208,7 +208,7 @@ source devel/setup.bash
 | `arm_master_deadzone` | `[0.05, 0.05, 0.05, 0.1, 0.1, 0.1]` | 主臂 deadzone — 误差低于此阈值归零 [rad] |
 | `arm_master_clip` | `[1.0, 1.0, 1.0, 1.0, 1.0, 1.0]` | 主臂误差饱和限幅 [rad] |
 | `arm_slave_deadzone` | `[0.1, 0.1, 0.1, 0.1, 0.1, 0.1]` | 从臂 deadzone — 误差低于此阈值归零 [rad] |
-| `arm_slave_clip` | `[0.5, 0.5, 0.5, 0.5, 0.5, 0.5]` | 从臂误差饱和限幅 [rad] |
+| `arm_slave_clip` | `[0.05, 0.05, 0.05, 0.05, 0.05, 0.05]` | 从臂误差饱和限幅 [rad] |
 | `grip_master_deadzone` | `[0.01]` | 主夹爪 deadzone — 误差低于此阈值归零 [rad] |
 | `grip_master_clip` | `[0.5]` | 主夹爪误差饱和限幅 [rad] |
 | `grip_slave_deadzone` | `[0.01]` | 从夹爪 deadzone — 误差低于此阈值归零 [rad] |
